@@ -1,0 +1,20 @@
+# Dados de runtime e overrides privados da instalação local
+data/*.json
+public/server_stats.json
+public/cpd-office/config.local.js
+project.json
+
+# Instaladores e arquivos binários internos (manter apenas scripts .bat genéricos)
+public/downloads/*.rar
+public/downloads/*.zip
+public/downloads/*.exe
+public/downloads/*.msi
+public/downloads/*.7z
+
+# Cache Python e sistema
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store
+.vscode/
+.idea/

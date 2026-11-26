@@ -1,0 +1,833 @@
+/* ==========================================================================
+   CPD OFFICE & QUEST — ESTILOS ISOLADOS (Prefixo .cpdo-*)
+   Módulo independente para não interferir no CSS principal do CPD Core.
+   ========================================================================== */
+
+/* Botão discreto flutuante / Easter Egg no rodapé e alerta ao vivo */
+.cpdo-fab-trigger {
+  position: fixed;
+  bottom: 18px;
+  right: 18px;
+  z-index: 9990;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(24, 24, 27, 0.92);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  color: #f4f4f5;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 15px rgba(139, 92, 246, 0.2);
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cpdo-fab-trigger:hover,
+.cpdo-fab-trigger:focus-visible {
+  transform: translateY(-2px);
+  border-color: #8b5cf6;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 22px rgba(139, 92, 246, 0.4);
+  outline: none;
+}
+
+.cpdo-fab-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
+/* Banner de Alerta ao Vivo (quando alguém chama pra Reunião, Café ou SOS Loja) */
+.cpdo-live-banner {
+  position: fixed;
+  bottom: 66px;
+  right: 18px;
+  z-index: 9991;
+  max-width: 360px;
+  background: #18181b;
+  border: 1px solid #f59e0b;
+  border-left: 4px solid #f59e0b;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #fafafa;
+  box-shadow: 0 16px 35px rgba(0, 0, 0, 0.65);
+  font-size: 0.82rem;
+  animation: cpdoSlideUp 0.25s ease-out;
+}
+
+@keyframes cpdoSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cpdo-live-banner-title {
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cpdo-live-banner-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+/* Overlay Principal do Escritório Virtual */
+.cpdo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  background: rgba(9, 9, 11, 0.88);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.cpdo-overlay[hidden] {
+  display: none !important;
+}
+
+.cpdo-window {
+  position: relative;
+  width: 100%;
+  max-width: 1420px;
+  height: min(92vh, 860px);
+  background: #09090b;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 14px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(139, 92, 246, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f4f4f5;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* Barra Superior (Header do Jogo/Escritório) */
+.cpdo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #121216;
+  border-bottom: 1px solid #27272a;
+  flex-wrap: wrap;
+}
+
+.cpdo-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cpdo-title-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: #fafafa;
+  letter-spacing: -0.01em;
+}
+
+.cpdo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #18181b;
+  border: 1px solid #27272a;
+  color: #d4d4d8;
+}
+
+.cpdo-pill-xp {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.1);
+}
+
+.cpdo-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cpdo-select,
+.cpdo-input {
+  background: #18181b;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+
+.cpdo-select:focus,
+.cpdo-input:focus {
+  outline: 2px solid #8b5cf6;
+  border-color: transparent;
+}
+
+.cpdo-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #3f3f46;
+  background: #18181b;
+  color: #f4f4f5;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.cpdo-btn:hover {
+  background: #27272a;
+  border-color: #52525b;
+}
+
+.cpdo-btn-violet {
+  background: #7c3aed;
+  border-color: #8b5cf6;
+  color: #ffffff;
+}
+
+.cpdo-btn-violet:hover {
+  background: #6d28d9;
+}
+
+.cpdo-btn-amber {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fbbf24;
+}
+
+.cpdo-btn-amber:hover {
+  background: rgba(245, 158, 11, 0.26);
+}
+
+.cpdo-btn-danger {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fda4af;
+}
+
+.cpdo-btn-danger:hover {
+  background: rgba(244, 63, 94, 0.25);
+}
+
+/* Corpo Principal: Mapa 2D à esquerda + Painel de Comunicação/Lojas à direita */
+.cpdo-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Coluna do Mapa 2D */
+.cpdo-map-stage {
+  display: flex;
+  flex-direction: column;
+  background: #070709;
+  border-right: 1px solid #27272a;
+  min-height: 0;
+  position: relative;
+}
+
+/* Barra rápida de Teleporte de Salas + Ações de Encontro */
+.cpdo-quickbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: rgba(24, 24, 27, 0.85);
+  border-bottom: 1px solid #27272a;
+  flex-wrap: wrap;
+}
+
+.cpdo-quickbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cpdo-quickbar-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a1a1aa;
+  font-weight: 700;
+  margin-right: 2px;
+}
+
+.cpdo-canvas-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+#cpdo-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #27272a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  background: #0b0b10;
+}
+
+/* Barra Inferior do Mapa: Input rápido de fala (Balão no Mapa) + Instruções */
+.cpdo-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #121216;
+  border-top: 1px solid #27272a;
+  flex-wrap: wrap;
+}
+
+.cpdo-bubble-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.cpdo-bubble-form .cpdo-input {
+  flex: 1;
+}
+
+.cpdo-controls-hint {
+  font-size: 0.73rem;
+  color: #a1a1aa;
+}
+
+.cpdo-controls-hint kbd {
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  color: #e4e4e7;
+}
+
+/* Painel Lateral Direito (Abas: Equipe & Lojas | Chat & Reunião | Jornada & XP) */
+.cpdo-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: #121216;
+  min-height: 0;
+}
+
+.cpdo-side-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #27272a;
+  background: #0d0d11;
+}
+
+.cpdo-side-tab {
+  padding: 10px 6px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #a1a1aa;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cpdo-side-tab:hover {
+  color: #f4f4f5;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cpdo-side-tab.is-active {
+  color: #c4b5fd;
+  border-bottom-color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.cpdo-side-pane {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cpdo-side-pane[hidden] {
+  display: none !important;
+}
+
+.cpdo-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.cpdo-card-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #a1a1aa;
+  margin: 0 0 8px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Lista da Equipe de TI e onde cada um está */
+.cpdo-roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cpdo-member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: #121216;
+  border: 1px solid #27272a;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.cpdo-member-row:hover {
+  border-color: #52525b;
+}
+
+.cpdo-member-row.is-me {
+  border-color: rgba(139, 92, 246, 0.6);
+  background: rgba(139, 92, 246, 0.08);
+}
+
+.cpdo-member-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cpdo-avatar-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: #09090b;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.cpdo-online-ind {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid #121216;
+}
+
+.cpdo-online-ind.is-on {
+  background: #10b981;
+}
+
+.cpdo-online-ind.is-off {
+  background: #71717a;
+}
+
+.cpdo-member-text {
+  min-width: 0;
+}
+
+.cpdo-member-name {
+  font-size: 0.81rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cpdo-member-sub {
+  font-size: 0.71rem;
+  color: #a1a1aa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cpdo-store-tag {
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #27272a;
+  color: #e4e4e7;
+  white-space: nowrap;
+}
+
+/* Grid das 6 Lojas */
+.cpdo-stores-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.cpdo-store-box {
+  background: #121216;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cpdo-store-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #f4f4f5;
+}
+
+.cpdo-store-occupants {
+  font-size: 0.7rem;
+  color: #a7f3d0;
+  font-weight: 600;
+}
+
+.cpdo-store-note {
+  font-size: 0.69rem;
+  color: #a1a1aa;
+  line-height: 1.3;
+}
+
+/* Chat e Pauta da Sala de Reunião */
+.cpdo-chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.cpdo-chat-item {
+  background: #121216;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 7px 9px;
+  font-size: 0.77rem;
+}
+
+.cpdo-chat-item.is-alerta {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.cpdo-chat-item.is-conquista {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.cpdo-chat-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.69rem;
+  color: #a1a1aa;
+  margin-bottom: 3px;
+}
+
+.cpdo-chat-meta strong {
+  color: #e4e4e7;
+}
+
+.cpdo-textarea {
+  width: 100%;
+  min-height: 88px;
+  background: #121216;
+  color: #f4f4f5;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 0.76rem;
+  font-family: inherit;
+  resize: vertical;
+}
+
+/* Missões Diárias de Gamificação */
+.cpdo-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.cpdo-quest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #121216;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+}
+
+.cpdo-quest-item.is-done {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.06);
+  opacity: 0.85;
+}
+
+.cpdo-quest-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f4f4f5;
+}
+
+.cpdo-quest-desc {
+  font-size: 0.7rem;
+  color: #a1a1aa;
+}
+
+/* Tela de Escolha de Perfil (Quem é você na TI?) */
+.cpdo-picker-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(9, 9, 11, 0.92);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: cpdoFadeIn 0.2s ease-out;
+}
+
+.cpdo-picker-backdrop[hidden] {
+  display: none !important;
+}
+
+@keyframes cpdoFadeIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.cpdo-picker-modal {
+  width: 100%;
+  max-width: 780px;
+  background: #121216;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(139, 92, 246, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.cpdo-picker-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cpdo-picker-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(139, 92, 246, 0.15);
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  color: #c4b5fd;
+  margin-bottom: 6px;
+}
+
+.cpdo-picker-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #fafafa;
+  margin: 0 0 4px 0;
+}
+
+.cpdo-picker-subtitle {
+  font-size: 0.83rem;
+  color: #a1a1aa;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.cpdo-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.cpdo-picker-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #18181b;
+  border: 1px solid #27272a;
+  color: #f4f4f5;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+
+.cpdo-picker-card:hover,
+.cpdo-picker-card:focus-visible {
+  transform: translateY(-2px);
+  background: #1f1f25;
+  border-color: #8b5cf6;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(139, 92, 246, 0.35);
+  outline: none;
+}
+
+.cpdo-picker-card.is-selected {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.08);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.4);
+}
+
+.cpdo-picker-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.cpdo-picker-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #09090b;
+  flex-shrink: 0;
+}
+
+.cpdo-picker-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #fafafa;
+  line-height: 1.2;
+}
+
+.cpdo-picker-role {
+  font-size: 0.72rem;
+  color: #a1a1aa;
+  margin-top: 2px;
+}
+
+.cpdo-picker-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.7rem;
+  color: #d4d4d8;
+}
+
+.cpdo-picker-enter-hint {
+  color: #a78bfa;
+  font-weight: 700;
+}
+
+.cpdo-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #27272a;
+  font-size: 0.76rem;
+  color: #a1a1aa;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1080px) {
+  .cpdo-body {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .cpdo-window {
+    height: 95vh;
+  }
+}
+
+/* Oculta botões do jogo no mobile para manter 100% de foco e usabilidade nas ferramentas do CPD Core */
+@media (max-width: 768px) {
+  .cpdo-fab-trigger,
+  .cpdo-live-banner,
+  .cpdo-desktop-only {
+    display: none !important;
+  }
+}

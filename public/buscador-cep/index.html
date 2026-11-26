@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CPD Core — Buscador de CEP e Endereços Corporativo com alta usabilidade, acessibilidade WCAG 2.1 AA e padrões web W3C.">
+  <meta name="author" content="hokage22b.com">
+  <meta name="theme-color" content="#09090b">
+  <title>CPD Core — Buscador de CEP Corporativo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2309090b' stroke='%238b5cf6' stroke-width='6'/><circle cx='50' cy='50' r='22' fill='%238b5cf6'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Link de salto para acessibilidade via teclado (WCAG 2.4.1) -->
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
+
+  <header class="site-header" role="banner">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+        </span>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="site-title">BUSCADOR DE CEP<span class="brand-dot" aria-hidden="true"></span></h1>
+            <span class="brand-tag">CPD Core • Módulo Dedicado</span>
+          </div>
+          <p class="site-subtitle">Consulta Rápida de CEP &amp; Logradouros (BrasilAPI + ViaCEP) • Padrão W3C &amp; WCAG 2.1 AA</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a id="link-voltar-hub" href="../" class="btn btn-secondary btn-sm" title="Voltar para o Painel Principal CPD Core">
+          🏠 Painel CPD Core
+        </a>
+        <button type="button" id="theme-toggle" class="btn btn-outline btn-sm" aria-label="Alternar tema claro ou escuro" title="Alternar tema (Alt + T)">
+          <span id="theme-icon" aria-hidden="true">◐</span>
+          <span id="theme-label">Tema: Escuro</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo-principal" class="container main-layout" tabindex="-1">
+    <div class="primary-column">
+      <!-- Abas acessíveis (WAI-ARIA Tabs Pattern) -->
+      <div class="tabs-wrapper" role="tablist" aria-label="Modos de consulta">
+        <button
+          type="button"
+          role="tab"
+          id="tab-por-cep"
+          aria-selected="true"
+          aria-controls="painel-por-cep"
+          class="tab-btn"
+        >
+          Buscar por CEP
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="tab-por-endereco"
+          aria-selected="false"
+          aria-controls="painel-por-endereco"
+          tabindex="-1"
+          class="tab-btn"
+        >
+          Descobrir CEP por Endereço
+        </button>
+      </div>
+
+      <!-- Painel 1: Busca por número de CEP -->
+      <section
+        id="painel-por-cep"
+        role="tabpanel"
+        aria-labelledby="tab-por-cep"
+        class="card search-card"
+      >
+        <form id="form-cep" role="search" aria-label="Consulta de endereço por CEP" novalidate>
+          <div class="form-group">
+            <label for="cep-input" class="form-label">
+              Digite o CEP <span class="required-badge" aria-hidden="true">(8 dígitos)</span>
+            </label>
+            <div class="input-action-row">
+              <div class="input-wrapper">
+                <input
+                  type="text"
+                  id="cep-input"
+                  name="cep"
+                  inputmode="numeric"
+                  autocomplete="postal-code"
+                  placeholder="00000-000"
+                  maxlength="9"
+                  required
+                  aria-required="true"
+                  aria-describedby="cep-help cep-error"
+                  aria-invalid="false"
+                  class="form-input form-input-lg"
+                >
+                <button
+                  type="button"
+                  id="btn-limpar-cep"
+                  class="btn-clear-input"
+                  aria-label="Limpar campo de CEP"
+                  hidden
+                >
+                  ✕
+                </button>
+              </div>
+              <button type="submit" id="btn-buscar-cep" class="btn btn-primary btn-lg">
+                <span class="btn-text">Consultar</span>
+              </button>
+            </div>
+            <p id="cep-help" class="form-help">
+              Digite apenas números ou cole o CEP com traço. A busca inicia automaticamente ao completar 8 dígitos.
+            </p>
+            <p id="cep-error" class="form-error" role="alert" hidden></p>
+          </div>
+
+          <div class="quick-examples" aria-label="Exemplos rápidos para teste">
+            <span class="quick-label">Testar exemplos:</span>
+            <button type="button" class="chip-btn" data-cep="01001000">01001-000 (SP)</button>
+            <button type="button" class="chip-btn" data-cep="20040002">20040-002 (RJ)</button>
+            <button type="button" class="chip-btn" data-cep="70150900">70150-900 (DF)</button>
+            <button type="button" class="chip-btn" data-cep="30140071">30140-071 (MG)</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Painel 2: Busca de CEP por UF + Cidade + Logradouro -->
+      <section
+        id="painel-por-endereco"
+        role="tabpanel"
+        aria-labelledby="tab-por-endereco"
+        class="card search-card"
+        hidden
+      >
+        <form id="form-endereco" role="search" aria-label="Consulta de CEP por endereço" novalidate>
+          <div class="form-grid-address">
+            <div class="form-group">
+              <label for="uf-select" class="form-label">Estado (UF)</label>
+              <select id="uf-select" name="uf" required aria-required="true" class="form-input">
+                <option value="">Selecione...</option>
+                <option value="AC">AC - Acre</option>
+                <option value="AL">AL - Alagoas</option>
+                <option value="AP">AP - Amapá</option>
+                <option value="AM">AM - Amazonas</option>
+                <option value="BA">BA - Bahia</option>
+                <option value="CE">CE - Ceará</option>
+                <option value="DF">DF - Distrito Federal</option>
+                <option value="ES">ES - Espírito Santo</option>
+                <option value="GO">GO - Goiás</option>
+                <option value="MA">MA - Maranhão</option>
+                <option value="MT">MT - Mato Grosso</option>
+                <option value="MS">MS - Mato Grosso do Sul</option>
+                <option value="MG">MG - Minas Gerais</option>
+                <option value="PA">PA - Pará</option>
+                <option value="PB">PB - Paraíba</option>
+                <option value="PR">PR - Paraná</option>
+                <option value="PE">PE - Pernambuco</option>
+                <option value="PI">PI - Piauí</option>
+                <option value="RJ">RJ - Rio de Janeiro</option>
+                <option value="RN">RN - Rio Grande do Norte</option>
+                <option value="RS">RS - Rio Grande do Sul</option>
+                <option value="RO">RO - Rondônia</option>
+                <option value="RR">RR - Roraima</option>
+                <option value="SC">SC - Santa Catarina</option>
+                <option value="SP">SP - São Paulo</option>
+                <option value="SE">SE - Sergipe</option>
+                <option value="TO">TO - Tocantins</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="cidade-input" class="form-label">Cidade / Município</label>
+              <input
+                type="text"
+                id="cidade-input"
+                name="cidade"
+                placeholder="Ex.: São Paulo"
+                minlength="3"
+                required
+                aria-required="true"
+                class="form-input"
+              >
+            </div>
+
+            <div class="form-group form-group-full">
+              <label for="logradouro-input" class="form-label">Rua, Avenida ou Logradouro</label>
+              <div class="input-action-row">
+                <input
+                  type="text"
+                  id="logradouro-input"
+                  name="logradouro"
+                  placeholder="Ex.: Paulista, Rio Branco, Sete de Setembro"
+                  minlength="3"
+                  required
+                  aria-required="true"
+                  aria-describedby="endereco-help endereco-error"
+                  class="form-input"
+                >
+                <button type="submit" id="btn-buscar-endereco" class="btn btn-primary">
+                  Pesquisar CEPs
+                </button>
+              </div>
+              <p id="endereco-help" class="form-help">
+                Informe pelo menos 3 caracteres na cidade e no logradouro (sem precisar colocar "Rua" ou "Av.").
+              </p>
+              <p id="endereco-error" class="form-error" role="alert" hidden></p>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Região ARIA Live para feedback de status aos leitores de tela -->
+      <div id="status-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Indicador de Carregamento -->
+      <div id="loading-indicator" class="card loading-card" aria-hidden="true" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <p id="loading-text">Consultando bases oficiais de CEP...</p>
+      </div>
+
+      <!-- Cartão de Resultado Único (CEP -> Endereço) -->
+      <section
+        id="resultado-cep"
+        class="card result-card"
+        aria-labelledby="resultado-titulo"
+        hidden
+      >
+        <div class="result-header">
+          <div>
+            <span class="badge badge-success" id="resultado-fonte">Base verificada</span>
+            <h2 id="resultado-titulo" class="result-title">Resultado da Consulta</h2>
+          </div>
+          <div class="result-actions">
+            <button type="button" id="btn-copiar-tudo" class="btn btn-secondary btn-sm">
+              Copiar endereço completo
+            </button>
+            <a
+              id="link-mapa"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-outline btn-sm"
+            >
+              Abrir no Mapa ↗
+            </a>
+          </div>
+        </div>
+
+        <dl class="address-grid">
+          <div class="address-item">
+            <dt>CEP</dt>
+            <dd>
+              <span id="res-cep" class="mono-value">—</span>
+              <button type="button" class="btn-copy-field" data-copy-target="res-cep" aria-label="Copiar CEP">
+                Copiar
+              </button>
+            </dd>
+          </div>
+
+          <div class="address-item">
+            <dt>Logradouro / Rua</dt>
+            <dd>
+              <span id="res-logradouro">—</span>
+              <button type="button" class="btn-copy-field" data-copy-target="res-logradouro" aria-label="Copiar Logradouro">
+                Copiar
+              </button>
+            </dd>
+          </div>
+
+          <div class="address-item">
+            <dt>Bairro / Distrito</dt>
+            <dd>
+              <span id="res-bairro">—</span>
+              <button type="button" class="btn-copy-field" data-copy-target="res-bairro" aria-label="Copiar Bairro">
+                Copiar
+              </button>
+            </dd>
+          </div>
+
+          <div class="address-item">
+            <dt>Cidade</dt>
+            <dd>
+              <span id="res-cidade">—</span>
+              <button type="button" class="btn-copy-field" data-copy-target="res-cidade" aria-label="Copiar Cidade">
+                Copiar
+              </button>
+            </dd>
+          </div>
+
+          <div class="address-item">
+            <dt>UF</dt>
+            <dd>
+              <span id="res-uf" class="mono-value">—</span>
+              <button type="button" class="btn-copy-field" data-copy-target="res-uf" aria-label="Copiar UF">
+                Copiar
+              </button>
+            </dd>
+          </div>
+
+          <div class="address-item">
+            <dt>Complemento</dt>
+            <dd><span id="res-complemento">—</span></dd>
+          </div>
+
+          <div class="address-item">
+            <dt>Código IBGE / DDD</dt>
+            <dd><span id="res-ibge-ddd" class="mono-value">—</span></dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Lista de Resultados (Endereço -> Lista de CEPs) -->
+      <section
+        id="resultado-lista-enderecos"
+        class="card result-card"
+        aria-labelledby="lista-enderecos-titulo"
+        hidden
+      >
+        <div class="result-header">
+          <h2 id="lista-enderecos-titulo" class="result-title">CEPs Encontrados</h2>
+          <span id="lista-contador" class="badge">0 resultados</span>
+        </div>
+        <div class="table-responsive">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th scope="col">CEP</th>
+                <th scope="col">Logradouro</th>
+                <th scope="col">Bairro</th>
+                <th scope="col">Cidade/UF</th>
+                <th scope="col">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-enderecos-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Coluna Lateral: Histórico Recente e Atalhos -->
+    <aside class="secondary-column" aria-label="Histórico de consultas e dicas de usabilidade">
+      <section class="card history-card" aria-labelledby="historico-titulo">
+        <div class="card-header-row">
+          <h2 id="historico-titulo" class="side-title">Consultas Recentes</h2>
+          <button
+            type="button"
+            id="btn-limpar-historico"
+            class="btn-link"
+            aria-label="Limpar todo o histórico de consultas"
+            hidden
+          >
+            Limpar
+          </button>
+        </div>
+        <p id="historico-vazio" class="empty-state">
+          Os CEPs consultados aparecerão aqui para acesso rápido.
+        </p>
+        <ul id="historico-lista" class="history-list" aria-label="Lista de últimos CEPs pesquisados"></ul>
+      </section>
+
+      <section class="card info-card" aria-labelledby="acessibilidade-titulo">
+        <h2 id="acessibilidade-titulo" class="side-title">Atalhos &amp; Padrões Web</h2>
+        <ul class="shortcuts-list">
+          <li><kbd>/</kbd> Focar no campo de CEP</li>
+          <li><kbd>Esc</kbd> Limpar campo atual</li>
+          <li><kbd>Alt</kbd> + <kbd>T</kbd> Alternar tema claro/escuro</li>
+        </ul>
+        <p class="standards-note">
+          Desenvolvido seguindo HTML5 Semântico, WAI-ARIA 1.2, WCAG 2.1 Nível AA e redundância automática entre BrasilAPI e ViaCEP.
+        </p>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Notificação Toast acessível -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <p class="footer-powered">
+        <span class="footer-badge-internal">Uso Interno</span>
+        <span class="footer-sep">•</span>
+        <span>Powered by <a href="https://hokage22b.com" target="_blank" rel="noopener noreferrer" class="footer-brand-link">hokage22b.com</a></span>
+        <span class="footer-sep">•</span>
+        <span>Painel de Gestão de Ferramentas</span>
+      </p>
+      <p class="footer-meta">CPD Core (<code>buscador-cep :8081</code>) • W3C &amp; WCAG 2.1 AA</p>
+    </div>
+  </footer>
+
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
