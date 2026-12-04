@@ -1269,6 +1269,23 @@
      ======================================================================== */
   let ultimoStatsServidor = null;
 
+  function atualizarLinksServicosAtivos(serverLanIp) {
+    const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+    const host = window.location.hostname || serverLanIp || 'localhost';
+    const linkCep = $('srv-link-buscacep');
+    if (linkCep) {
+      const urlCep = `${proto}//${host}:8081`;
+      linkCep.href = urlCep;
+      linkCep.title = `Abrir Buscador de CEP Dedicado (${urlCep})`;
+    }
+    const linkAutoDocs = $('srv-link-autodocs');
+    if (linkAutoDocs) {
+      const urlAutoDocs = `${proto}//${host}:8082`;
+      linkAutoDocs.href = urlAutoDocs;
+      linkAutoDocs.title = `Abrir AutoDocs — Gestão e Agendamento de Entregas (${urlAutoDocs})`;
+    }
+  }
+
   async function carregarDiagnosticoRede() {
     try {
       const resp = await fetch('/api/network-info');
@@ -1280,6 +1297,7 @@
       $('net-isp').textContent = d.internet_ok
         ? `Online • ${d.isp || ''} ${d.localizacao || ''}`
         : 'Offline / Sem internet externa';
+      atualizarLinksServicosAtivos(d.server_lan_ip);
     } catch {}
 
     try {
@@ -1325,7 +1343,8 @@
       `IP do Servidor Debian: ${d.server_lan_ip} (${d.hostname})`,
       `IP Público Externo: ${d.public_ip}`,
       `Provedor / Internet: ${d.isp} (${d.localizacao})`,
-      `Hora do Servidor: ${d.hora_servidor}`
+      `Hora do Servidor: ${d.hora_servidor}`,
+      `Serviços Ativos: CPD Core (:8080) • Buscador CEP (:8081) • AutoDocs (:8082)`
     ];
     if (s) {
       linhas.push(
@@ -1627,6 +1646,7 @@
     }
   })();
   aplicarTema(temaInicial);
+  atualizarLinksServicosAtivos();
   carregarEstadoServidor();
   carregarCotacoes();
   atualizarQrCode();

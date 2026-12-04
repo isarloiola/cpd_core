@@ -1666,6 +1666,96 @@ h1, h2, h3, h4 {
   color: var(--text-secondary);
 }
 
+.srv-services-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+}
+
+.srv-service-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.34rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  background-color: var(--success-bg);
+  color: var(--success-color);
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.srv-service-chip .status-dot {
+  background-color: var(--success-color);
+  flex-shrink: 0;
+}
+
+.srv-service-chip code {
+  font-size: 0.72rem;
+  opacity: 0.9;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+}
+
+:root[data-theme="light"] .srv-service-chip code {
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.srv-service-link {
+  cursor: pointer;
+}
+
+.srv-service-link:hover {
+  transform: translateY(-1px);
+  border-color: var(--success-color);
+  background-color: rgba(16, 185, 129, 0.2);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.18);
+}
+
+.srv-service-link:focus-visible {
+  outline: 2px solid var(--brand-primary-light);
+  outline-offset: 2px;
+}
+
+.srv-service-featured {
+  border-color: rgba(139, 92, 246, 0.48);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(139, 92, 246, 0.16));
+  color: var(--text-primary);
+}
+
+.srv-service-featured:hover {
+  border-color: var(--brand-primary-light);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(139, 92, 246, 0.26));
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25);
+}
+
+.srv-ext-arrow {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  transition: transform 0.16s ease;
+}
+
+.srv-service-link:hover .srv-ext-arrow {
+  transform: translate(1px, -1px);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .srv-service-chip,
+  .srv-ext-arrow {
+    transition: none;
+  }
+
+  .srv-service-link:hover,
+  .srv-service-link:hover .srv-ext-arrow {
+    transform: none;
+  }
+}
+
 /* Botão de Atalho BuscaCEP ao lado do Tema no Header */
 .btn-amber-outline {
   background-color: rgba(245, 158, 11, 0.1);

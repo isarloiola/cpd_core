@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=5">
+  <link rel="stylesheet" href="./css/styles.css?v=6">
 </head>
 <body>
   <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
@@ -787,9 +787,29 @@
             <span class="net-label">Tempo Ligado (Uptime)</span>
             <strong id="srv-uptime" class="mono" style="font-size:0.95rem;color:var(--amber-light)">Carregando...</strong>
           </div>
-          <div class="net-stat-box">
+          <div class="net-stat-box net-stat-box-services">
             <span class="net-label">Serviços Ativos no Servidor</span>
-            <strong class="mono" style="font-size:0.86rem;color:var(--success-color)">CPD Core (:8080) • Buscador CEP (:8081)</strong>
+            <div class="srv-services-list" role="list" aria-label="Serviços web ativos neste servidor">
+              <span class="srv-service-chip srv-service-current" role="listitem" title="CPD Core — Painel ativo na porta 8080">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>CPD Core</span>
+                <code class="mono">:8080</code>
+              </span>
+              <a id="srv-link-buscacep" href="http://localhost:8081" target="_blank" rel="noopener noreferrer"
+                 class="srv-service-chip srv-service-link" role="listitem" title="Abrir Buscador de CEP Dedicado (:8081)">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Buscador CEP</span>
+                <code class="mono">:8081</code>
+                <span class="srv-ext-arrow" aria-hidden="true">↗</span>
+              </a>
+              <a id="srv-link-autodocs" href="http://localhost:8082" target="_blank" rel="noopener noreferrer"
+                 class="srv-service-chip srv-service-link srv-service-featured" role="listitem" title="Abrir AutoDocs — Gestão e Agendamento de Entregas (:8082)">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>AutoDocs</span>
+                <code class="mono">:8082</code>
+                <span class="srv-ext-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -1063,7 +1083,7 @@ w32tm /resync /force</code></pre>
   </footer>
 
   <script src="./js/qrcode.js" defer></script>
-  <script src="./js/app.js" defer></script>
+  <script src="./js/app.js?v=2" defer></script>
 
   <!-- Módulo Isolado: Escritório Virtual 2D & Gamificação da TI (CPD Office) -->
   <link rel="stylesheet" href="./cpd-office/cpd-office.css?v=7">
