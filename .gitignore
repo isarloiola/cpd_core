@@ -3,6 +3,13 @@ data/*.json
 public/server_stats.json
 public/cpd-office/config.local.js
 project.json
+.env
+.env.*
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+backups/
 
 # Instaladores e arquivos binários internos (manter apenas scripts .bat genéricos)
 public/downloads/*.rar

@@ -23,7 +23,7 @@ Hub corporativo e intranet de produtividade para equipes de TI e operação, des
 ### 3. Utilitários de Escritório & Diagnóstico de Rede
 - **Validador & Limpador Instantâneo:** validação matemática de **CPF**, **CNPJ**, **Chave NF-e (44 dígitos)** e boletos com cópia sem pontuação para ERP/CRM.
 - **Gerador de QR Code (PNG/SVG) + Link de WhatsApp** e consulta de **DDD / Bancos**.
-- **Diagnóstico de IP/Rede:** identifica IP do cliente, IP LAN do servidor, hostname e IP público externo.
+- **Diagnóstico de IP/Rede & Chips de Serviços Ativos:** identifica IP do cliente, IP LAN do servidor, hostname, IP público externo e exibe **chips interativos de serviços ativos** (`CPD Core :8080`, `Buscador CEP :8081` e `AutoDocs :8082`) com resolução dinâmica de host e protocolo + resumo copiável.
 - **Scripts `.BAT` & Repositório Local:** scripts administrativos prontos para Windows (destravar spooler de impressão, reset completo de rede/DNS/Winsock, sincronizador NTP.br e rotina de desligamento) + upload/compartilhamento local de arquivos na rede.
 
 ### 4. Buscador de CEP Dedicado (`public/buscador-cep/`)
@@ -38,12 +38,25 @@ Hub corporativo e intranet de produtividade para equipes de TI e operação, des
 
 ---
 
+## Segurança & Privacidade
+
+- **Escopo de Rede (Intranet / LAN Confiável):** o portal foi projetado para operar em rede corporativa interna sem autenticação individual; **não exponha diretamente na internet pública** sem proxy reverso (Nginx/Caddy) com TLS/HTTPS, controle de acesso/VPN ou autenticação básica.
+- **Hardening Nativo em `server.py`:**
+  - Validação TLS estrita nas chamadas HTTPS externas (`ssl.create_default_context()`).
+  - Cabeçalhos de segurança HTTP em todas as respostas (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`).
+  - Limites explícitos de tamanho de payload JSON/upload (`HTTP 413`), validação estrutural do corpo (`HTTP 400`), contenção anti **Path Traversal** no upload de arquivos para `public/downloads/` e mensagens de erro sanitizadas sem vazamento de stacktraces/exceções internas.
+- **Separação Público vs. Privado:** dados operacionais (`data/*.json`), overrides de equipe (`public/cpd-office/config.local.js`), `.env`, bancos locais e binários em `public/downloads/` são bloqueados pelo `.gitignore`.
+- Consulte [SECURITY.md](SECURITY.md) para detalhes completos e reporte responsável de vulnerabilidades.
+
+---
+
 ## Arquitetura & Rotas da API
 
 ```text
 cpd_core/
-├── server.py                  # Servidor HTTP multithread, proxy de APIs externas e persistência JSON
+├── server.py                  # Servidor HTTP multithread, headers de segurança, proxy APIs e JSON store
 ├── cpd_office_api.py          # Backend isolado do escritório virtual 2D (estado + sync + ações)
+├── SECURITY.md                # Política de segurança, escopo de rede e boas práticas de deploy
 ├── data/                      # Dados em runtime e overrides locais (ignorados no Git)
 └── public/
     ├── index.html             # Interface principal (WCAG 2.1 AA, Dark/Light mode)
@@ -62,7 +75,7 @@ cpd_core/
 | `GET` | `/api/network-info` | Diagnóstico de IP local, LAN do servidor e IP público |
 | `GET` | `/api/cnpj/<cnpj>` | Consulta cadastral de CNPJ (BrasilAPI + ReceitaWS) |
 | `GET` | `/api/cnpj/<cnpj>/inscricoes` | Investigação sob demanda de Inscrição Estadual (CNPJ.ws + cache TTL) e orientação de IM |
-| `POST` | `/api/upload-file` | Upload de utilitários/arquivos para `public/downloads/` |
+| `POST` | `/api/upload-file` | Upload de utilitários/arquivos para `public/downloads/` (com limite e sanitização de nome) |
 | `GET` / `POST` | `/api/cpd-office/*` | Estado em tempo real, heartbeat de posição e ações do CPD Office 2D |
 
 ---

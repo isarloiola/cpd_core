@@ -32,6 +32,9 @@ PUBLIC_DIR = BASE_DIR / "public"
 DATA_DIR = BASE_DIR / "data"
 STATE_FILE = DATA_DIR / "portal_data.json"
 
+MAX_JSON_BODY_BYTES = 2 * 1024 * 1024  # 2 MB
+MAX_UPLOAD_BODY_BYTES = 25 * 1024 * 1024  # 25 MB
+
 DEFAULT_STATE = {
     "links": [
         {
@@ -194,8 +197,6 @@ def obter_ip_lan_servidor():
 
 def obter_ip_publico():
     ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
     for url in ["https://api.ipify.org?format=json", "https://ipinfo.io/json"]:
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "PortalCorporativo/1.0"})
@@ -267,8 +268,8 @@ def consultar_cnpj_remoto(cnpj_limpo):
                 ]
             }
             return {"ok": True, "fonte": "ReceitaWS", "dados": normalizado}
-    except Exception as e:
-        return {"ok": False, "erro": f"Não foi possível consultar o CNPJ no momento ({e})."}
+    except Exception:
+        return {"ok": False, "erro": "Não foi possível consultar o CNPJ no momento."}
 
 
 _CNPJWS_CACHE = {}
@@ -362,13 +363,41 @@ def consultar_inscricoes_cnpj(cnpj_limpo):
                 "erro": "CNPJ não encontrado na base do CNPJ.ws.",
             }
         return {"ok": False, "erro": f"Erro HTTP {e.code} ao consultar Inscrição Estadual."}
-    except Exception as e:
-        return {"ok": False, "erro": f"Não foi possível investigar inscrições no momento ({e})."}
+    except Exception:
+        return {"ok": False, "erro": "Não foi possível investigar inscrições no momento."}
 
 
 class PortalRequestHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(PUBLIC_DIR), **kwargs)
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
+        super().end_headers()
+
+    def _read_json_body(self, max_bytes):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except (TypeError, ValueError):
+            self.send_json({"ok": False, "erro": "Content-Length inválido."}, status=400)
+            return None
+        if length < 0:
+            self.send_json({"ok": False, "erro": "Content-Length inválido."}, status=400)
+            return None
+        if length > max_bytes:
+            self.send_json({"ok": False, "erro": "Payload excede o limite permitido."}, status=413)
+            return None
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception:
+            self.send_json({"ok": False, "erro": "JSON inválido"}, status=400)
+            return None
+        if not isinstance(body, dict):
+            self.send_json({"ok": False, "erro": "JSON deve ser um objeto."}, status=400)
+            return None
+        return body
 
     def send_json(self, payload, status=200):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -457,33 +486,35 @@ class PortalRequestHandler(SimpleHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
         if parsed.path.startswith("/api/cpd-office/"):
-            try:
-                length = int(self.headers.get("Content-Length", "0"))
-                body = json.loads(self.rfile.read(length).decode("utf-8"))
-            except Exception:
-                return self.send_json({"ok": False, "erro": "JSON inválido"}, status=400)
+            body = self._read_json_body(MAX_JSON_BODY_BYTES)
+            if body is None:
+                return
             status_code, payload = cpd_office_api.handle_post(parsed.path, body)
             return self.send_json(payload, status=status_code)
 
         if parsed.path not in ("/api/state", "/api/upload-file"):
             return self.send_json({"ok": False, "erro": "Rota inválida"}, status=404)
 
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
-        except Exception:
-            return self.send_json({"ok": False, "erro": "JSON inválido"}, status=400)
+        max_bytes = MAX_UPLOAD_BODY_BYTES if parsed.path == "/api/upload-file" else MAX_JSON_BODY_BYTES
+        body = self._read_json_body(max_bytes)
+        if body is None:
+            return
 
         if parsed.path == "/api/upload-file":
             try:
                 dl_dir = PUBLIC_DIR / "downloads"
                 dl_dir.mkdir(parents=True, exist_ok=True)
-                raw_name = os.path.basename(body.get("nome_arquivo") or "arquivo.bin")
-                safe_name = "".join(c for c in raw_name if c.isalnum() or c in "._- ") or "arquivo.bin"
+                raw_name = os.path.basename(str(body.get("nome_arquivo") or "arquivo.bin"))
+                safe_name = "".join(c for c in raw_name if c.isalnum() or c in "._- ").strip(" .") or "arquivo.bin"
+                if safe_name in (".", ".."):
+                    safe_name = "arquivo.bin"
+                dest_path = (dl_dir / safe_name).resolve()
+                if dest_path.parent != dl_dir.resolve():
+                    return self.send_json({"ok": False, "erro": "Nome de arquivo inválido."}, status=400)
                 data_url = body.get("arquivo_data_url") or ""
                 if "," in data_url:
                     b64_part = data_url.split(",", 1)[1]
-                    (dl_dir / safe_name).write_bytes(base64.b64decode(b64_part))
+                    dest_path.write_bytes(base64.b64decode(b64_part))
                     body.pop("arquivo_data_url", None)
                     body["url_download"] = f"./downloads/{safe_name}"
                 estado = carregar_estado()
@@ -492,8 +523,8 @@ class PortalRequestHandler(SimpleHTTPRequestHandler):
                 estado["links"] = lista
                 salvar_estado(estado)
                 return self.send_json({"ok": True, "estado": estado})
-            except Exception as e:
-                return self.send_json({"ok": False, "erro": str(e)}, status=500)
+            except Exception:
+                return self.send_json({"ok": False, "erro": "Falha ao processar o upload do arquivo."}, status=500)
 
         estado = carregar_estado()
         acao = body.get("acao")
