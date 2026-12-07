@@ -1284,6 +1284,12 @@
       linkAutoDocs.href = urlAutoDocs;
       linkAutoDocs.title = `Abrir AutoDocs — Gestão e Agendamento de Entregas (${urlAutoDocs})`;
     }
+    const linkCentralTi = $('srv-link-centralti');
+    if (linkCentralTi) {
+      const urlCentralTi = `https://${host}:9090`;
+      linkCentralTi.href = urlCentralTi;
+      linkCentralTi.title = `Abrir Central TI — Chamados e Inventário (${urlCentralTi})`;
+    }
   }
 
   async function carregarDiagnosticoRede() {
@@ -1344,7 +1350,7 @@
       `IP Público Externo: ${d.public_ip}`,
       `Provedor / Internet: ${d.isp} (${d.localizacao})`,
       `Hora do Servidor: ${d.hora_servidor}`,
-      `Serviços Ativos: CPD Core (:8080) • Buscador CEP (:8081) • AutoDocs (:8082)`
+      `Serviços Ativos: CPD Core (:8080) • Buscador CEP (:8081) • AutoDocs (:8082) • Central TI (HTTPS :9090)`
     ];
     if (s) {
       linhas.push(

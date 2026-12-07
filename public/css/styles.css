@@ -1733,6 +1733,18 @@ h1, h2, h3, h4 {
   box-shadow: 0 4px 14px rgba(139, 92, 246, 0.25);
 }
 
+.srv-service-ti {
+  border-color: rgba(56, 189, 248, 0.45);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.16));
+  color: var(--text-primary);
+}
+
+.srv-service-ti:hover {
+  border-color: #38bdf8;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.26));
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.24);
+}
+
 .srv-ext-arrow {
   font-size: 0.75rem;
   opacity: 0.8;
