@@ -8,6 +8,7 @@ Fornece:
 - /api/network-info (GET): Diagnóstico de IP local do cliente, IP da rede do servidor e IP Público externo
 - /api/cnpj/<cnpj> (GET): Consulta resiliente de CNPJ (BrasilAPI + ReceitaWS sem bloqueio CORS)
 - /api/cnpj/<cnpj>/inscricoes (GET): Consulta sob demanda de Inscrição Estadual (CNPJ.ws) e orientação de Inscrição Municipal
+- /api/backups/* (GET/POST): Central de Backups do Servidor (overview, execução de rotinas, detalhes de snapshots e agendamento cron)
 """
 import argparse
 import base64
@@ -25,6 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import backup_api
 import cpd_office_api
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -428,6 +430,10 @@ class PortalRequestHandler(SimpleHTTPRequestHandler):
             status_code, payload = cpd_office_api.handle_get(rota)
             return self.send_json(payload, status=status_code)
 
+        if rota.startswith("/api/backups/"):
+            status_code, payload = backup_api.handle_get(rota)
+            return self.send_json(payload, status=status_code)
+
         if rota == "/api/state":
             return self.send_json(carregar_estado())
 
@@ -490,6 +496,13 @@ class PortalRequestHandler(SimpleHTTPRequestHandler):
             if body is None:
                 return
             status_code, payload = cpd_office_api.handle_post(parsed.path, body)
+            return self.send_json(payload, status=status_code)
+
+        if parsed.path.startswith("/api/backups/"):
+            body = self._read_json_body(MAX_JSON_BODY_BYTES)
+            if body is None:
+                return
+            status_code, payload = backup_api.handle_post(parsed.path, body)
             return self.send_json(payload, status=status_code)
 
         if parsed.path not in ("/api/state", "/api/upload-file"):

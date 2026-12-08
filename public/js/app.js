@@ -80,6 +80,9 @@
     if (tabBtn.id === 'nav-qrcode') atualizarQrCode();
     if (tabBtn.id === 'nav-rede' && !ultimoDiagnosticoRede) carregarDiagnosticoRede();
     if (tabBtn.id === 'nav-cep' && listaBancosCache.length === 0) carregarBancos();
+    if (tabBtn.id === 'nav-backups' && window.CPDCoreBackups) {
+      window.CPDCoreBackups.aoAbrirAba();
+    }
   }
 
   mainTabs.forEach((btn, idx) => {
@@ -1640,6 +1643,13 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
   }
+
+  window.CPDCoreUI = {
+    mostrarToast,
+    copiarTexto,
+    formatarBytes,
+    escapeHtml
+  };
 
   /* ========================================================================
      Inicialização Geral

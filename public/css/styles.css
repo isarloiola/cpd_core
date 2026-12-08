@@ -1786,6 +1786,275 @@ h1, h2, h3, h4 {
 }
 
 /* ==========================================================================
+   Central de Backups do Servidor (Aba Backups)
+   ========================================================================== */
+.bkp-hero-actions {
+  flex-wrap: wrap;
+}
+
+.bkp-job-banner {
+  border-color: var(--border-accent);
+  background-color: var(--bg-surface);
+}
+
+.bkp-job-banner.is-running {
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-accent);
+}
+
+.bkp-job-banner.is-ok {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.bkp-job-banner.is-error {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.bkp-job-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.bkp-job-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.bkp-job-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--brand-primary-light);
+  border-radius: 50%;
+  display: inline-block;
+  animation: bkp-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes bkp-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bkp-job-spinner {
+    animation: none;
+    border-top-color: var(--amber);
+  }
+}
+
+.bkp-job-icon-done {
+  font-weight: 800;
+  font-size: 1rem;
+}
+
+.bkp-job-banner.is-ok .bkp-job-icon-done {
+  color: var(--success-color);
+}
+
+.bkp-job-banner.is-error .bkp-job-icon-done {
+  color: var(--danger-color);
+}
+
+.bkp-kpi-main {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.bkp-kpi-sub {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.bkp-tier-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.bkp-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.72rem;
+  border-radius: 999px;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition), color var(--transition);
+}
+
+.bkp-tier-pill:hover,
+.bkp-tier-pill.active {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-glow);
+  color: var(--text-primary);
+}
+
+.bkp-cron-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.75rem;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.bkp-switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.bkp-switch-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--brand-primary);
+  cursor: pointer;
+}
+
+.bkp-cron-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.bkp-num-input {
+  width: 68px;
+  text-align: center;
+}
+
+.bkp-horas-input {
+  width: 96px;
+}
+
+.bkp-cell-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 0.12rem;
+}
+
+.bkp-cell-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+
+.bkp-tier-badge {
+  border: 1px solid var(--border-strong);
+}
+
+.bkp-tier-diario {
+  background-color: rgba(139, 92, 246, 0.16);
+  border-color: rgba(139, 92, 246, 0.38);
+  color: var(--brand-primary-light);
+}
+
+.bkp-tier-semanal {
+  background-color: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #38bdf8;
+}
+
+:root[data-theme="light"] .bkp-tier-semanal {
+  color: #0369a1;
+}
+
+.bkp-tier-mensal {
+  background-color: var(--amber-glow);
+  border-color: rgba(245, 158, 11, 0.38);
+  color: var(--amber-light);
+}
+
+.bkp-tier-intradia {
+  background-color: var(--success-bg);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--success-color);
+}
+
+.bkp-tier-manual {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.bkp-logs-summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.bkp-modal-box {
+  width: min(900px, 95vw);
+}
+
+.bkp-modal-body {
+  padding: 1rem 1.15rem;
+  overflow: auto;
+  background-color: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bkp-modal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.bkp-modal-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.bkp-cmd-box {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.65rem 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.bkp-cmd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.bkp-cmd-box .code-block {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ==========================================================================
    Responsividade & Usabilidade 100% Mobile (Smartphones e Tablets)
    Padrões WCAG 2.1 AA Touch Targets (mín. 44px) + Zero Auto-Zoom iOS/Android
    ========================================================================== */
@@ -2087,6 +2356,18 @@ h1, h2, h3, h4 {
   #tabela-repositorio-body td:nth-child(2)::before { content: "Categoria"; font-weight: 700; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
   #tabela-repositorio-body td:nth-child(3)::before { content: "Tamanho"; font-weight: 700; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
   #tabela-repositorio-body td:nth-child(4)::before { content: "Descrição"; font-weight: 700; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+
+  /* Rótulos automáticos para Tabela de Backups */
+  #tabela-backups-body td:nth-child(1) { text-align: left; flex-direction: column; align-items: flex-start; }
+  #tabela-backups-body td:nth-child(2)::before { content: "Categoria"; font-weight: 700; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+  #tabela-backups-body td:nth-child(3)::before { content: "Tamanho"; font-weight: 700; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+  #tabela-backups-body td:nth-child(4)::before { content: "Bancos"; font-weight: 700; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+  #tabela-backups-body td:nth-child(5)::before { content: "Status"; font-weight: 700; color: var(--text-muted); font-size: 0.74rem; text-transform: uppercase; }
+
+  .bkp-cron-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
 
   /* Rodapé empilhado e centralizado */
   .footer-inner {

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/styles.css?v=7">
+  <link rel="stylesheet" href="./css/styles.css?v=8">
 </head>
 <body>
   <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
@@ -71,6 +71,9 @@
         </button>
         <button type="button" role="tab" id="nav-bats" aria-selected="false" aria-controls="sec-bats" tabindex="-1" class="nav-tab">
           ⚡ .BATs &amp; Repositório
+        </button>
+        <button type="button" role="tab" id="nav-backups" aria-selected="false" aria-controls="sec-backups" tabindex="-1" class="nav-tab">
+          💾 Backups
         </button>
       </nav>
     </div>
@@ -1056,6 +1059,269 @@ w32tm /resync /force</code></pre>
         </div>
       </div>
     </section>
+
+    <!-- ====================================================================
+         SEÇÃO 7: CENTRAL DE BACKUPS DO SERVIDOR (HD 1 TB, GFS, AUDITORIA, CRON)
+         ==================================================================== -->
+    <section id="sec-backups" role="tabpanel" aria-labelledby="nav-backups" class="tab-section" hidden>
+      <!-- Hero & Ações Imediatas -->
+      <div class="card util-hero-card">
+        <div class="section-header" style="margin-bottom:0">
+          <div>
+            <div class="util-badge-row">
+              <span class="brand-tag">Proteção de Dados &amp; Continuidade</span>
+              <span id="bkp-hd-status-pill" class="status-pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span>Verificando HD...</span>
+              </span>
+            </div>
+            <h2 class="section-title" style="margin-top:0.4rem">💾 Central de Backups do Servidor</h2>
+            <p class="section-desc">
+              Gerencie snapshots completos e intradia (SQLite WAL-safe + arquivos críticos), audite a integridade SHA-256, simule restaurações e configure os horários automáticos no <code>cron</code>.
+            </p>
+          </div>
+          <div class="header-btn-group bkp-hero-actions">
+            <button type="button" id="btn-bkp-completo" class="btn btn-primary btn-sm" data-bkp-acao="completo">
+              💾 Backup Completo Agora
+            </button>
+            <button type="button" id="btn-bkp-bancos" class="btn btn-secondary btn-sm" data-bkp-acao="bancos">
+              🗄️ Backup Rápido (Bancos)
+            </button>
+            <button type="button" id="btn-bkp-simular" class="btn btn-outline btn-sm" data-bkp-acao="simular_restauracao">
+              🧪 Simular Restauração
+            </button>
+            <button type="button" id="btn-bkp-verificar" class="btn btn-outline btn-sm" data-bkp-acao="verificar">
+              🛡️ Auditar Integridade
+            </button>
+            <button type="button" id="btn-bkp-atualizar" class="btn btn-outline btn-sm" title="Recarregar status e snapshots">
+              ↻ Atualizar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banner de Tarefa em Execução / Resultado -->
+      <div id="bkp-job-banner" class="card bkp-job-banner" role="status" aria-live="polite" hidden>
+        <div class="bkp-job-header">
+          <div class="bkp-job-title-wrap">
+            <span id="bkp-job-icon" class="bkp-job-spinner" aria-hidden="true"></span>
+            <strong id="bkp-job-titulo">Executando rotina...</strong>
+          </div>
+          <span id="bkp-job-duracao" class="badge badge-neutral mono">0.0s</span>
+        </div>
+        <details id="bkp-job-details" class="code-preview-details" style="margin-top:0.6rem">
+          <summary>Ver saída da execução</summary>
+          <pre id="bkp-job-output" class="code-block mono"></pre>
+        </details>
+      </div>
+
+      <!-- Indicadores Principais (Disco 1 TB, Último Completo, Último Intradia & Legado) -->
+      <div class="card">
+        <div class="srv-meters-grid">
+          <!-- Card 1: HD de Backup -->
+          <div class="srv-meter-card">
+            <div class="srv-meter-top">
+              <span class="net-label">HD Dedicado (<code id="bkp-mount-path" class="mono">/mnt/backup</code>)</span>
+              <strong id="bkp-disk-pct" class="mono srv-pct-badge">0.0% usado</strong>
+            </div>
+            <div class="srv-progress-track" aria-hidden="true">
+              <div id="bkp-disk-bar" class="srv-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="srv-meter-stats">
+              <span>Livre: <strong id="bkp-disk-free" class="mono" style="color:var(--success-color)">—</strong></span>
+              <span>Usado: <strong id="bkp-disk-used" class="mono">—</strong></span>
+            </div>
+          </div>
+
+          <!-- Card 2: Último Backup Completo -->
+          <div class="srv-meter-card">
+            <div class="srv-meter-top">
+              <span class="net-label">Último Backup Completo</span>
+              <span id="bkp-last-full-status" class="badge badge-neutral">—</span>
+            </div>
+            <strong id="bkp-last-full-time" class="mono bkp-kpi-main">—</strong>
+            <div id="bkp-last-full-meta" class="bkp-kpi-sub">Nenhum snapshot completo encontrado</div>
+          </div>
+
+          <!-- Card 3: Último Intradia & Espelho Legado -->
+          <div class="srv-meter-card">
+            <div class="srv-meter-top">
+              <span class="net-label">Último Intradia (Bancos)</span>
+              <span class="badge badge-neutral">WAL-safe</span>
+            </div>
+            <strong id="bkp-last-db-time" class="mono bkp-kpi-main">—</strong>
+            <div id="bkp-last-db-meta" class="bkp-kpi-sub">—</div>
+            <div id="bkp-legado-meta" class="bkp-kpi-sub" style="margin-top:0.2rem">Espelho legado: —</div>
+          </div>
+        </div>
+
+        <!-- Faixa Interativa de Tiers (GFS) -->
+        <div id="bkp-tier-summary" class="bkp-tier-strip" aria-label="Resumo de snapshots por camada GFS"></div>
+      </div>
+
+      <!-- Linha 2 Colunas: Snapshot Manual + Agendamento Cron -->
+      <div class="two-col-grid">
+        <!-- Snapshot Manual (Pré-Manutenção) -->
+        <div class="card">
+          <div class="util-badge-row" style="margin-bottom:0.35rem">
+            <span class="sys-cat">Ponto de Restauração Protegido</span>
+            <span class="badge badge-neutral">Sem expiração automática</span>
+          </div>
+          <h3 class="section-title">🏷️ Criar Snapshot Manual (Pré-Manutenção)</h3>
+          <p class="section-desc">
+            Gera um backup completo imediato na camada <code>manual/</code>, protegido contra a limpeza automática de retenção. Ideal antes de atualizações ou migrações.
+          </p>
+          <form id="form-bkp-manual" class="stack-form">
+            <div>
+              <label for="bkp-manual-nota" class="form-label">Nota / Identificação (opcional)</label>
+              <input
+                type="text"
+                id="bkp-manual-nota"
+                maxlength="40"
+                placeholder="Ex.: pre-atualizacao-sistema"
+                class="form-input mono"
+              >
+            </div>
+            <button type="submit" id="btn-bkp-manual-submit" class="btn btn-primary btn-sm" data-bkp-acao="manual">
+              🏷️ Gerar Snapshot Manual Protegido
+            </button>
+          </form>
+        </div>
+
+        <!-- Agendamento Automático (Cron) -->
+        <div class="card">
+          <div class="util-badge-row" style="margin-bottom:0.35rem">
+            <span class="sys-cat">Automação do Servidor (crontab)</span>
+            <span class="badge badge-success">Automático</span>
+          </div>
+          <h3 class="section-title">⏰ Agendamento Automático (<code>cron</code>)</h3>
+          <p class="section-desc">
+            Ajuste os horários das rotinas automáticas sem alterar os demais watchdogs do servidor.
+          </p>
+          <form id="form-bkp-agendamento" class="stack-form">
+            <!-- Diário Completo -->
+            <div class="bkp-cron-row">
+              <label class="bkp-switch-label" for="cron-diario-ativo">
+                <input type="checkbox" id="cron-diario-ativo">
+                <span><strong>Completo diário</strong> (GFS: 14d / 8s / 12m)</span>
+              </label>
+              <div class="bkp-cron-inputs">
+                <label for="cron-diario-hora" class="form-label-xs">Hora</label>
+                <input type="number" id="cron-diario-hora" min="0" max="23" class="form-input form-input-sm bkp-num-input" required>
+                <span class="mono">:</span>
+                <label for="cron-diario-minuto" class="form-label-xs">Min</label>
+                <input type="number" id="cron-diario-minuto" min="0" max="59" class="form-input form-input-sm bkp-num-input" required>
+              </div>
+            </div>
+
+            <!-- Intradia Bancos -->
+            <div class="bkp-cron-row">
+              <label class="bkp-switch-label" for="cron-intradia-ativo">
+                <input type="checkbox" id="cron-intradia-ativo">
+                <span><strong>Rápido bancos</strong> (SQLite + dados críticos)</span>
+              </label>
+              <div class="bkp-cron-inputs">
+                <label for="cron-intradia-horas" class="form-label-xs">Horas</label>
+                <input type="text" id="cron-intradia-horas" placeholder="12,18" class="form-input form-input-sm mono bkp-horas-input" required>
+                <label for="cron-intradia-minuto" class="form-label-xs">Min</label>
+                <input type="number" id="cron-intradia-minuto" min="0" max="59" class="form-input form-input-sm bkp-num-input" required>
+                <label for="cron-intradia-dias" class="form-label-xs">Dias</label>
+                <select id="cron-intradia-dias" class="form-input form-input-sm">
+                  <option value="1-6">Seg–Sáb</option>
+                  <option value="1-5">Seg–Sex</option>
+                  <option value="*">Todos os dias</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Auditoria Semanal -->
+            <div class="bkp-cron-row">
+              <label class="bkp-switch-label" for="cron-verif-ativo">
+                <input type="checkbox" id="cron-verif-ativo">
+                <span><strong>Auditoria semanal</strong> (<code>--verificar</code>)</span>
+              </label>
+              <div class="bkp-cron-inputs">
+                <label for="cron-verif-dia" class="form-label-xs">Dia</label>
+                <select id="cron-verif-dia" class="form-input form-input-sm">
+                  <option value="0">Domingo</option>
+                  <option value="1">Segunda</option>
+                  <option value="2">Terça</option>
+                  <option value="3">Quarta</option>
+                  <option value="4">Quinta</option>
+                  <option value="5">Sexta</option>
+                  <option value="6">Sábado</option>
+                </select>
+                <label for="cron-verif-hora" class="form-label-xs">Hora</label>
+                <input type="number" id="cron-verif-hora" min="0" max="23" class="form-input form-input-sm bkp-num-input" required>
+                <span class="mono">:</span>
+                <label for="cron-verif-minuto" class="form-label-xs">Min</label>
+                <input type="number" id="cron-verif-minuto" min="0" max="59" class="form-input form-input-sm bkp-num-input" required>
+              </div>
+            </div>
+
+            <div class="form-row-actions" style="justify-content:flex-end">
+              <button type="submit" id="btn-bkp-salvar-cron" class="btn btn-secondary btn-sm">
+                💾 Salvar Agendamento Cron
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Tabela de Snapshots -->
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h3 class="section-title">📦 Snapshots Armazenados</h3>
+            <p class="section-desc">Clique em <strong>Detalhes</strong> para auditar bancos SQLite, hashes SHA-256 e copiar comandos prontos de restauração.</p>
+          </div>
+        </div>
+
+        <div class="subtabs" role="tablist" aria-label="Filtrar snapshots por camada">
+          <button type="button" role="tab" aria-selected="true" class="chip-tab active" data-bkp-tier="todos">Todos</button>
+          <button type="button" role="tab" aria-selected="false" class="chip-tab" data-bkp-tier="diario">Diário</button>
+          <button type="button" role="tab" aria-selected="false" class="chip-tab" data-bkp-tier="semanal">Semanal</button>
+          <button type="button" role="tab" aria-selected="false" class="chip-tab" data-bkp-tier="mensal">Mensal</button>
+          <button type="button" role="tab" aria-selected="false" class="chip-tab" data-bkp-tier="intradia">Intradia</button>
+          <button type="button" role="tab" aria-selected="false" class="chip-tab" data-bkp-tier="manual">Manual</button>
+        </div>
+
+        <div class="search-bar-row">
+          <label for="filtro-backups" class="sr-only">Filtrar snapshots por nome, categoria ou nota</label>
+          <input type="search" id="filtro-backups" placeholder="🔍 Filtrar por data, camada (diario, manual...) ou nota..." class="form-input">
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table" aria-label="Tabela de snapshots de backup">
+            <thead>
+              <tr>
+                <th scope="col">Snapshot / Data</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Tamanho</th>
+                <th scope="col">Bancos</th>
+                <th scope="col">Status</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabela-backups-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Logs Recentes -->
+      <div class="card">
+        <details id="bkp-logs-details">
+          <summary class="bkp-logs-summary">
+            <span>📜 Logs Recentes de Backup (últimas 50 linhas)</span>
+          </summary>
+          <div class="header-btn-group" style="margin:0.75rem 0 0.5rem">
+            <button type="button" id="btn-bkp-atualizar-logs" class="btn btn-outline btn-xs">↻ Atualizar Logs</button>
+            <button type="button" id="btn-bkp-copiar-logs" class="btn btn-secondary btn-xs">📋 Copiar Logs</button>
+          </div>
+          <pre id="bkp-logs-pre" class="code-block mono">Carregando logs...</pre>
+        </details>
+      </div>
+    </section>
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
@@ -1076,6 +1342,22 @@ w32tm /resync /force</code></pre>
     </div>
   </div>
 
+  <!-- Modal de Detalhes e Comandos de Restauração de Snapshot -->
+  <div id="modal-backup-detalhe" class="clip-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-bkp-title" hidden>
+    <div class="clip-modal-box bkp-modal-box">
+      <div class="clip-modal-header">
+        <div>
+          <strong id="modal-bkp-title">Detalhes do Snapshot</strong>
+          <div id="modal-bkp-subtitle" class="mono" style="font-size:0.75rem;color:var(--text-muted)">—</div>
+        </div>
+        <button type="button" id="btn-fechar-modal-bkp" class="btn btn-secondary btn-xs">✕ Fechar</button>
+      </div>
+      <div id="modal-bkp-body" class="bkp-modal-body">
+        <p class="help-text">Carregando...</p>
+      </div>
+    </div>
+  </div>
+
   <footer class="site-footer" role="contentinfo">
     <div class="container footer-inner">
       <p class="footer-powered">
@@ -1090,7 +1372,8 @@ w32tm /resync /force</code></pre>
   </footer>
 
   <script src="./js/qrcode.js" defer></script>
-  <script src="./js/app.js?v=3" defer></script>
+  <script src="./js/app.js?v=4" defer></script>
+  <script src="./js/backups.js?v=1" defer></script>
 
   <!-- Módulo Isolado: Escritório Virtual 2D & Gamificação da TI (CPD Office) -->
   <link rel="stylesheet" href="./cpd-office/cpd-office.css?v=7">

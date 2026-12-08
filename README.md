@@ -56,12 +56,14 @@ Hub corporativo e intranet de produtividade para equipes de TI e operação, des
 cpd_core/
 ├── server.py                  # Servidor HTTP multithread, headers de segurança, proxy APIs e JSON store
 ├── cpd_office_api.py          # Backend isolado do escritório virtual 2D (estado + sync + ações)
+├── backup_api.py              # Backend isolado da Central de Backups (GFS, auditoria, cron)
 ├── SECURITY.md                # Política de segurança, escopo de rede e boas práticas de deploy
 ├── data/                      # Dados em runtime e overrides locais (ignorados no Git)
 └── public/
     ├── index.html             # Interface principal (WCAG 2.1 AA, Dark/Light mode)
     ├── css/styles.css         # Design System v2.0
     ├── js/app.js              # Lógica do portal, CNPJ/IE, limpador, QR, rede e repositório
+    ├── js/backups.js          # Interface da Central de Backups (monitoramento, jobs e cron)
     ├── js/qrcode.js           # Gerador local de QR Code (SVG/Canvas)
     ├── downloads/             # Scripts .BAT de automação Windows
     ├── buscador-cep/          # Módulo dedicado de consulta de CEP e logradouros
@@ -77,6 +79,7 @@ cpd_core/
 | `GET` | `/api/cnpj/<cnpj>/inscricoes` | Investigação sob demanda de Inscrição Estadual (CNPJ.ws + cache TTL) e orientação de IM |
 | `POST` | `/api/upload-file` | Upload de utilitários/arquivos para `public/downloads/` (com limite e sanitização de nome) |
 | `GET` / `POST` | `/api/cpd-office/*` | Estado em tempo real, heartbeat de posição e ações do CPD Office 2D |
+| `GET` / `POST` | `/api/backups/*` | Central de Backups: telemetria do HD, snapshots GFS, auditoria, simulação de restore e agendamento `cron` |
 
 ---
 
